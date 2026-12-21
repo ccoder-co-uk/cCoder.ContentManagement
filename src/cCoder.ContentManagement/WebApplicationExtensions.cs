@@ -38,6 +38,7 @@ public static partial class WebApplicationExtensions
         this WebApplication app)
     {
         app.PopulateContentManagementMetadataTypeCache();
+        app.InitialiseContentManagementCaches();
         return app;
     }
 
@@ -137,12 +138,17 @@ public static partial class WebApplicationExtensions
         this WebApplication app)
     {
         using IServiceScope serviceScope = app.Services.CreateScope();
-        IServiceProvider serviceProvider = serviceScope.ServiceProvider;
-
-        serviceProvider.GetService<ICommonObjectCache>()?.Refresh();
-        serviceProvider.GetService<IMetadataCache>()?.Rebuild();
+        InitialiseContentManagementCaches(
+            serviceProvider: serviceScope.ServiceProvider);
 
         return app;
+    }
+
+    internal static void InitialiseContentManagementCaches(
+        IServiceProvider serviceProvider)
+    {
+        serviceProvider.GetService<ICommonObjectCache>()?.Refresh();
+        serviceProvider.GetService<IMetadataCache>()?.Rebuild();
     }
 
     private static void PopulateContentManagementMetadataTypeCache(
