@@ -11,7 +11,7 @@ using Xunit;
 
 namespace cCoder.ContentManagement.Tests;
 
-public sealed class WebApplicationExtensionsTests
+public sealed partial class WebApplicationExtensionsTests
 {
     [Fact]
     public void StartContentManagementHostedServices_InitialisesContentManagementCaches()
@@ -22,13 +22,13 @@ public sealed class WebApplicationExtensionsTests
         Mock<IMetadataTypeCache> metadataTypeCache = new();
 
         metadataTypeCache
-            .Setup(cache => cache.Contains("ContentManagement"))
-            .Returns(true);
+            .Setup(expression: cache => cache.Contains(scope: "ContentManagement"))
+            .Returns(value: true);
 
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
-        builder.Services.AddSingleton(commonObjectCache.Object);
-        builder.Services.AddSingleton(metadataCache.Object);
-        builder.Services.AddSingleton(metadataTypeCache.Object);
+        builder.Services.AddSingleton(implementationInstance: commonObjectCache.Object);
+        builder.Services.AddSingleton(implementationInstance: metadataCache.Object);
+        builder.Services.AddSingleton(implementationInstance: metadataTypeCache.Object);
 
         using WebApplication app = builder.Build();
 
@@ -37,11 +37,11 @@ public sealed class WebApplicationExtensionsTests
 
         // Then
         commonObjectCache.Verify(
-            cache => cache.Refresh(),
-            Times.Once);
+            expression: cache => cache.Refresh(),
+            times: Times.Once);
 
         metadataCache.Verify(
-            cache => cache.Rebuild(),
-            Times.Once);
+            expression: cache => cache.Rebuild(),
+            times: Times.Once);
     }
 }
